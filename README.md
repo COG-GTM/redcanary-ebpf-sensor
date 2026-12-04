@@ -36,6 +36,10 @@ sudo apt-get update && sudo apt-get install -y make clang-15 llvm-15
 make CLANG_VER=15 dev
 ```
 
+Pass `CLANG_VER=15` to the other `make` targets too (e.g.
+`make CLANG_VER=15 test`), and use the `-15` tools elsewhere, such as
+`llvm-objdump-15` below or `clang-15` as the VS Code `compilerPath`.
+
 ### With Docker
 
 For building both x86_64 and aarch64 architectures
