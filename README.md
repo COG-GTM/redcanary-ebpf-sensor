@@ -9,25 +9,56 @@ main objective of this design is to have a compile once, run everywhere applicat
 
 ## Build
 
-To build this project run:
+Objects are written to `build/<arch>/` and `build/<arch>/wrapped/`
+(the latter compiled with `-DCONFIG_SYSCALL_WRAPPER`). Kernel types come
+from the bundled `vmlinux_5_8_0_*.h` headers, not from the running kernel.
+
+### On the host (apt-based systems such as Ubuntu)
+
+The build needs clang/LLVM 15 or newer (`clang`, `opt`, `llvm-dis`, `llc`)
+and `make`. On Ubuntu 24.04, whose default clang is 18:
+
+```bash
+sudo apt-get update && sudo apt-get install -y make
+sudo make all    # apt-get installs clang, llvm, libclang-dev, then builds
+```
+
+`make dev` only builds (no `apt-get`, no `sudo` needed) and fails with
+`clang: command not found` until the toolchain is installed.
+
+On Ubuntu 22.04 the default clang is 14, which crashes compiling
+`src/file-events.c` (see the known issue below), so use versioned tools:
+
+```bash
+sudo apt-get update && sudo apt-get install -y make clang-15 llvm-15
+make CLANG_VER=15 dev
+```
+
+### With Docker
 
 For building both x86_64 and aarch64 architectures
 `docker compose up`
 
 To build either x86_64 or aarch64 architectures
-`docker compose run --rm ebpf-amd make all`
+`docker compose run --rm ebpf-amd64 make all`
 or
-`docker compose run --rm ebpf-arm make all`
+`docker compose run --rm ebpf-arm64 make all`
+
+The service for the other architecture needs QEMU emulation; on an
+x86_64 host enable it with
+`docker run --privileged --rm tonistiigi/binfmt --install arm64`.
+Files in `build/` are owned by root after a Docker build.
+
+> **Known issue:** the Docker image installs Ubuntu 22.04's default
+> clang 14, which crashes (exit code 139) compiling `src/file-events.c`,
+> so both services currently stop with an error before building all
+> objects. Build on the host as above instead.
 
 ---
 
-A vscode cpp properties files has been included. Make sure to update the include path with the path
-on your local system where the kernel header files are located
-
-For convenience-sake, when running in a system with apt (e.g., Ubuntu)
-you can run `sudo make dev` to build all of the eBPF programs into the
-local `build/` directory. This command uses the kernel version of the
-currently running system.
+A vscode cpp properties file (`.vscode/c_cpp_properties.json`) has been
+included. Make sure to update the include path with the path on your
+local system where the kernel header files are located.
 
 ## Gotchas and Patterns
 
