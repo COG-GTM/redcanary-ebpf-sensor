@@ -70,7 +70,8 @@ Files in `build/` are owned by root after a Docker build; remove them with
 
 A vscode cpp properties file (`.vscode/c_cpp_properties.json`) has been
 included. Make sure to update the include path with the path on your
-local system where the kernel header files are located.
+local system where the kernel header files are located, and add the
+repo's `src/` directory so the bundled `vmlinux.h` is found.
 
 ## Gotchas and Patterns
 
