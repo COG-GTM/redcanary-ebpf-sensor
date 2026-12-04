@@ -40,6 +40,10 @@ Pass `CLANG_VER=15` to the other `make` targets too (e.g.
 `make CLANG_VER=15 test`), and use the `-15` tools elsewhere, such as
 `llvm-objdump-15` below or `clang-15` as the VS Code `compilerPath`.
 
+Builds default to the host architecture. To build the other one on the
+same host, set `ARCH`, e.g. `make ARCH=aarch64 dev` (outputs to
+`build/aarch64/`).
+
 ### With Docker
 
 For building both x86_64 and aarch64 architectures
