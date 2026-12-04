@@ -52,8 +52,10 @@ or
 
 The service for the other architecture needs QEMU emulation; on an
 x86_64 host enable it with
-`docker run --privileged --rm tonistiigi/binfmt --install arm64`.
-Files in `build/` are owned by root after a Docker build.
+`docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64`
+(pinned by digest because it runs privileged).
+Files in `build/` are owned by root after a Docker build; remove them with
+`sudo rm -rf build` before building on the host as your user.
 
 > **Known issue:** the Docker image installs Ubuntu 22.04's default
 > clang 14, which crashes (exit code 139) compiling `src/file-events.c`,
