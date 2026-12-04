@@ -20,11 +20,13 @@ and `make`. On Ubuntu 24.04, whose default clang is 18:
 
 ```bash
 sudo apt-get update && sudo apt-get install -y make
-sudo make all    # apt-get installs clang, llvm, libclang-dev, then builds
+sudo make depends   # apt-get installs clang, llvm, libclang-dev
+make dev
 ```
 
 `make dev` only builds (no `apt-get`, no `sudo` needed) and fails with
-`clang: command not found` until the toolchain is installed.
+`clang: command not found` until the toolchain is installed. `sudo make all`
+runs both steps, but leaves `build/` owned by root.
 
 On Ubuntu 22.04 the default clang is 14, which crashes compiling
 `src/file-events.c` (see the known issue below), so use versioned tools:
