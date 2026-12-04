@@ -42,7 +42,7 @@ Pass `CLANG_VER=15` to the other `make` targets too (e.g.
 
 Builds default to the host architecture. To build the other one on the
 same host, set `ARCH`, e.g. `make ARCH=aarch64 dev` (outputs to
-`build/aarch64/`).
+`build/aarch64/`; on Ubuntu 22.04 use `make ARCH=aarch64 CLANG_VER=15 dev`).
 
 ### With Docker
 
