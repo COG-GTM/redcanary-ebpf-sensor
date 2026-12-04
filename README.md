@@ -9,25 +9,73 @@ main objective of this design is to have a compile once, run everywhere applicat
 
 ## Build
 
-To build this project run:
+Objects are written to `build/<arch>/` and `build/<arch>/wrapped/`
+(the latter compiled with `-DCONFIG_SYSCALL_WRAPPER`). Kernel types come
+from the bundled `vmlinux_5_8_0_*.h` headers, not from the running kernel.
+
+### On the host (apt-based systems such as Ubuntu)
+
+The build needs clang/LLVM 15 or newer (`clang`, `opt`, `llvm-dis`, `llc`)
+and `make`. On Ubuntu 24.04, whose default clang is 18:
+
+```bash
+sudo apt-get update && sudo apt-get install -y make
+sudo make depends   # apt-get installs clang, llvm, libclang-dev
+make dev
+```
+
+`make dev` only builds (no `apt-get`, no `sudo` needed) and fails with
+`clang: command not found` until the toolchain is installed. `sudo make all`
+runs both steps, but leaves `build/` owned by root.
+
+On Ubuntu 22.04 the default clang is 14, which crashes compiling
+`src/file-events.c` (see the known issue below), so use versioned tools:
+
+```bash
+sudo apt-get update && sudo apt-get install -y make clang-15 llvm-15
+make CLANG_VER=15 dev
+```
+
+Pass `CLANG_VER=15` to the other `make` targets too (e.g.
+`make CLANG_VER=15 test`), and use the `-15` tools elsewhere, such as
+`llvm-objdump-15` below or `clang-15` as the VS Code `compilerPath`.
+
+On a fresh checkout run `make dev` before `make test` (or `make clean`
+between them): `test` creates `build/<arch>/` without `wrapped/`, and a
+following `make dev` then fails writing the wrapped objects.
+
+Builds default to the host architecture. To build the other one on the
+same host, set `ARCH`, e.g. `make ARCH=aarch64 dev` (outputs to
+`build/aarch64/`; on Ubuntu 22.04 use `make ARCH=aarch64 CLANG_VER=15 dev`).
+
+### With Docker
 
 For building both x86_64 and aarch64 architectures
 `docker compose up`
 
 To build either x86_64 or aarch64 architectures
-`docker compose run --rm ebpf-amd make all`
+`docker compose run --rm ebpf-amd64 make all`
 or
-`docker compose run --rm ebpf-arm make all`
+`docker compose run --rm ebpf-arm64 make all`
+
+The service for the other architecture needs QEMU emulation; on an
+x86_64 host enable it with
+`docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64`
+(pinned by digest because it runs privileged).
+Files in `build/` are owned by root after a Docker build; remove them with
+`sudo rm -rf build` before building on the host as your user.
+
+> **Known issue:** the Docker image installs Ubuntu 22.04's default
+> clang 14, which crashes (exit code 139) compiling `src/file-events.c`,
+> so both services currently stop with an error before building all
+> objects. Build on the host as above instead.
 
 ---
 
-A vscode cpp properties files has been included. Make sure to update the include path with the path
-on your local system where the kernel header files are located
-
-For convenience-sake, when running in a system with apt (e.g., Ubuntu)
-you can run `sudo make dev` to build all of the eBPF programs into the
-local `build/` directory. This command uses the kernel version of the
-currently running system.
+A vscode cpp properties file (`.vscode/c_cpp_properties.json`) has been
+included. Make sure to update the include path with the path on your
+local system where the kernel header files are located, and add the
+repo's `src/` directory so the bundled `vmlinux.h` is found.
 
 ## Gotchas and Patterns
 
