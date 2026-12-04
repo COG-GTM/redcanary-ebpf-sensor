@@ -40,6 +40,10 @@ Pass `CLANG_VER=15` to the other `make` targets too (e.g.
 `make CLANG_VER=15 test`), and use the `-15` tools elsewhere, such as
 `llvm-objdump-15` below or `clang-15` as the VS Code `compilerPath`.
 
+On a fresh checkout run `make dev` before `make test` (or `make clean`
+between them): `test` creates `build/<arch>/` without `wrapped/`, and a
+following `make dev` then fails writing the wrapped objects.
+
 Builds default to the host architecture. To build the other one on the
 same host, set `ARCH`, e.g. `make ARCH=aarch64 dev` (outputs to
 `build/aarch64/`; on Ubuntu 22.04 use `make ARCH=aarch64 CLANG_VER=15 dev`).
